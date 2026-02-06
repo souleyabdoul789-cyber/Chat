@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Chat Firebase</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body { font-family: Arial; background:#111; color:white; }
+    #chat { height:300px; overflow-y:scroll; border:1px solid #444; padding:10px; }
+    input, button { width:100%; padding:10px; margin-top:5px; }
+    button { background:#1da1f2; color:white; border:none; }
+  </style>
+</head>
+<body>
+
+<h2>Mini Chat</h2>
+
+<input id="pseudo" placeholder="Ton pseudo">
+<div id="chat"></div>
+<input id="msg" placeholder="Ton message">
+<button onclick="send()">Envoyer</button>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+  // 🔥 REMPLACE ICI AVEC TES PROPRES CLÉS
+  const firebaseConfig = {
+    apiKey: "TA_API_KEY",
+    authDomain: "TON_PROJET.firebaseapp.com",
+    databaseURL: "https://TON_PROJET.firebaseio.com",
+    projectId: "TON_PROJET",
+    storageBucket: "TON_PROJET.appspot.com",
+    messagingSenderId: "XXXX",
+    appId: "XXXX"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  function send() {
+    let pseudo = document.getElementById("pseudo").value;
+    let msg = document.getElementById("msg").value;
+
+    if(pseudo === "" || msg === "") return;
+
+    db.ref("messages").push({
+      user: pseudo,
+      text: msg
+    });
+
+    document.getElementById("msg").value = "";
+  }
+
+  db.ref("messages").on("child_added", function(snapshot){
+    let data = snapshot.val();
+    let chat = document.getElementById("chat");
+    chat.innerHTML += "<p><b>" + data.user + ":</b> " + data.text + "</p>";
+    chat.scrollTop = chat.scrollHeight;
+  });
+</script>
+
+</body>
+</html>
